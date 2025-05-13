@@ -11,5 +11,5 @@ app.on('ready', () => {
         }
     })
 
-    mainWindow.loadFile('test.html')
+    mainWindow.loadFile('index.html')
 })

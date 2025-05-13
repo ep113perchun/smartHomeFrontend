@@ -9,23 +9,28 @@
  * }
  */
 
-const API_BASE_URL = 'http://localhost:3000/api';
+const API_BASE_URL = 'http://localhost:8085/api';
 
 // Вспомогательные функции для работы с API
 async function fetchData(endpoint) {
+    console.log(`[API] Выполнение GET запроса к ${API_BASE_URL}${endpoint}`);
     try {
         const response = await fetch(`${API_BASE_URL}${endpoint}`);
+        console.log(`[API] Получен ответ: ${response.status} ${response.statusText}`);
         if (!response.ok) {
             throw new Error(`HTTP error! status: ${response.status}`);
         }
-        return await response.json();
+        const data = await response.json();
+        console.log(`[API] Получены данные:`, data);
+        return data;
     } catch (error) {
-        console.error('Ошибка при выполнении запроса:', error);
+        console.error('[API] Ошибка при выполнении запроса:', error);
         throw error;
     }
 }
 
 async function postData(endpoint, data) {
+    console.log(`[API] Выполнение POST запроса к ${API_BASE_URL}${endpoint}`, data);
     try {
         const response = await fetch(`${API_BASE_URL}${endpoint}`, {
             method: 'POST',
@@ -34,17 +39,21 @@ async function postData(endpoint, data) {
             },
             body: JSON.stringify(data)
         });
+        console.log(`[API] Получен ответ: ${response.status} ${response.statusText}`);
         if (!response.ok) {
             throw new Error(`HTTP error! status: ${response.status}`);
         }
-        return await response.json();
+        const responseData = await response.json();
+        console.log(`[API] Получены данные:`, responseData);
+        return responseData;
     } catch (error) {
-        console.error('Ошибка при выполнении запроса:', error);
+        console.error('[API] Ошибка при выполнении запроса:', error);
         throw error;
     }
 }
 
 async function putData(endpoint, data) {
+    console.log(`[API] Выполнение PUT запроса к ${API_BASE_URL}${endpoint}`, data);
     try {
         const response = await fetch(`${API_BASE_URL}${endpoint}`, {
             method: 'PUT',
@@ -53,27 +62,34 @@ async function putData(endpoint, data) {
             },
             body: JSON.stringify(data)
         });
+        console.log(`[API] Получен ответ: ${response.status} ${response.statusText}`);
         if (!response.ok) {
             throw new Error(`HTTP error! status: ${response.status}`);
         }
-        return await response.json();
+        const responseData = await response.json();
+        console.log(`[API] Получены данные:`, responseData);
+        return responseData;
     } catch (error) {
-        console.error('Ошибка при выполнении запроса:', error);
+        console.error('[API] Ошибка при выполнении запроса:', error);
         throw error;
     }
 }
 
 async function deleteData(endpoint) {
+    console.log(`[API] Выполнение DELETE запроса к ${API_BASE_URL}${endpoint}`);
     try {
         const response = await fetch(`${API_BASE_URL}${endpoint}`, {
             method: 'DELETE'
         });
+        console.log(`[API] Получен ответ: ${response.status} ${response.statusText}`);
         if (!response.ok) {
             throw new Error(`HTTP error! status: ${response.status}`);
         }
-        return await response.json();
+        const responseData = await response.json();
+        console.log(`[API] Получены данные:`, responseData);
+        return responseData;
     } catch (error) {
-        console.error('Ошибка при выполнении запроса:', error);
+        console.error('[API] Ошибка при выполнении запроса:', error);
         throw error;
     }
 }

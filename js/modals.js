@@ -185,7 +185,7 @@ function setupModalEventListeners() {
     document.getElementById('confirmAddScenarioBtn').addEventListener('click', addScenario);
     document.getElementById('saveRoomSettingsBtn').addEventListener('click', saveRoomSettings);
     document.getElementById('saveScenarioSettingsBtn').addEventListener('click', saveScenarioSettings);
-    document.getElementById('deleteRoomBtn').addEventListener('click', deleteRoom);
+    document.getElementById('deleteRoomBtn').addEventListener('click', deleteRoomHandler);
     document.getElementById('deleteScenarioBtn').addEventListener('click', deleteScenario);
 }
 
@@ -505,7 +505,7 @@ async function saveScenarioSettings() {
 }
 
 // Удалить комнату
-async function deleteRoom() {
+async function deleteRoomHandler() {
     if (!state.currentEditedRoom) return;
 
     if (confirm(`Вы уверены, что хотите удалить комнату "${state.currentEditedRoom.name}"?`)) {
@@ -522,20 +522,20 @@ async function deleteRoom() {
 }
 
 // Удалить сценарий
-async function deleteScenario() {
-    if (!state.currentEditedScenario) return;
-
-    if (confirm(`Вы уверены, что хотите удалить сценарий "${state.currentEditedScenario.name}"?`)) {
-        try {
-            await deleteScenario(state.currentEditedScenario.id);
-            renderScenarios();
-            hideModal(document.getElementById('scenarioSettingsModal'));
-        } catch (error) {
-            console.error('Ошибка при удалении сценария:', error);
-            alert('Не удалось удалить сценарий. Пожалуйста, попробуйте снова.');
-        }
-    }
-}
+// async function deleteScenario() {
+//     if (!state.currentEditedScenario) return;
+//
+//     if (confirm(`Вы уверены, что хотите удалить сценарий "${state.currentEditedScenario.name}"?`)) {
+//         try {
+//             await deleteScenario(state.currentEditedScenario.id);
+//             renderScenarios();
+//             hideModal(document.getElementById('scenarioSettingsModal'));
+//         } catch (error) {
+//             console.error('Ошибка при удалении сценария:', error);
+//             alert('Не удалось удалить сценарий. Пожалуйста, попробуйте снова.');
+//         }
+//     }
+// }
 
 // Удалить устройство из комнаты
 function removeDeviceFromRoom(room, deviceId) {
