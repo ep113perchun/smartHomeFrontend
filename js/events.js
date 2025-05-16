@@ -5,8 +5,9 @@ import { openRoomSettings, openScenarioSettings } from './modals.js';
 
 // Настройка обработчиков событий
 export function setupEventListeners() {
-    // Обработка клика по сценарию
+    // Обработчик для всех кликов
     document.addEventListener('click', async (e) => {
+        // Обработка клика по сценарию
         if (e.target.closest('.scenario-card')) {
             const scenarioElement = e.target.closest('.scenario-card');
             const scenarioName = scenarioElement.querySelector('h3').textContent;
@@ -26,6 +27,22 @@ export function setupEventListeners() {
                 checkbox.checked = !checkbox.checked; // Возвращаем переключатель в исходное состояние
                 alert('Не удалось обновить статус устройства. Пожалуйста, попробуйте снова.');
             }
+        }
+
+        // Обработчик для кнопки настроек комнаты
+        if (e.target.closest('.room-settings')) {
+            const button = e.target.closest('.room-settings');
+            const roomName = button.dataset.room;
+            console.log('[Events] Открытие настроек комнаты:', roomName);
+            openRoomSettings(roomName);
+        }
+
+        // Обработчик для кнопки настроек сценария
+        if (e.target.closest('.scenario-settings')) {
+            const button = e.target.closest('.scenario-settings');
+            const scenarioName = button.dataset.scenario;
+            console.log('[Events] Открытие настроек сценария:', scenarioName);
+            openScenarioSettings(scenarioName);
         }
     });
 }

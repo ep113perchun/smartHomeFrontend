@@ -198,18 +198,31 @@ export async function getRoomById(roomId) {
  * Запрос:
  * {
  *   "name": "Гостиная",
- *   "color": "room1"
+ *   "color": "room1",
+ *   "deviceIds": ["device1", "device2"]
  * }
  * 
  * Ответ:
  * {
  *   "id": "room-1",
  *   "name": "Гостиная",
- *   "color": "room1"
+ *   "color": "room1",
+ *   "devices": [
+ *     {
+ *       "id": "device1",
+ *       "name": "Устройство 1",
+ *       "status": true,
+ *       "type": "sensor",
+ *       "last_update": "2024-03-20T10:30:00Z"
+ *     }
+ *   ]
  * }
  */
 export async function createRoom(roomData) {
-    return await postData('/rooms', roomData);
+    console.log('[API] Создание комнаты:', roomData);
+    const response = await postData('/rooms', roomData);
+    console.log('[API] Ответ сервера при создании комнаты:', response);
+    return response;
 }
 
 /**

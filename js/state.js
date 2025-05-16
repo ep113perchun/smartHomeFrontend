@@ -74,9 +74,11 @@ export async function createRoom(roomData) {
         state.rooms.push(newRoom);
         
         // Обновляем список непривязанных устройств
-        state.unassignedDevices = state.unassignedDevices.filter(device => 
-            !newRoom.devices.some(roomDevice => roomDevice.id === device.id)
-        );
+        if (newRoom.devices && Array.isArray(newRoom.devices)) {
+            state.unassignedDevices = state.unassignedDevices.filter(device => 
+                !newRoom.devices.some(roomDevice => roomDevice.id === device.id)
+            );
+        }
         
         console.log('[State] Комната создана:', newRoom);
         return newRoom;

@@ -11,8 +11,8 @@ CREATE TABLE devices (
 -- Создание таблицы комнат
 CREATE TABLE rooms (
     id VARCHAR(50) PRIMARY KEY,
-    name VARCHAR(100) NOT NULL,
-    color VARCHAR(50) NOT NULL
+    name VARCHAR(255) NOT NULL,
+    color VARCHAR(50)
 );
 
 -- Создание таблицы сценариев
@@ -35,25 +35,6 @@ CREATE TABLE scenario_devices (
 CREATE INDEX idx_devices_room_id ON devices(room_id);
 CREATE INDEX idx_devices_type ON devices(type);
 CREATE INDEX idx_scenario_devices_device_id ON scenario_devices(device_id);
-
--- Создание триггеров для автоматического обновления updated_at
-CREATE OR REPLACE FUNCTION update_updated_at_column()
-RETURNS TRIGGER AS $$
-BEGIN
-    NEW.updated_at = CURRENT_TIMESTAMP;
-    RETURN NEW;
-END;
-$$ language 'plpgsql';
-
-CREATE TRIGGER update_rooms_updated_at
-    BEFORE UPDATE ON rooms
-    FOR EACH ROW
-    EXECUTE FUNCTION update_updated_at_column();
-
-CREATE TRIGGER update_scenarios_updated_at
-    BEFORE UPDATE ON scenarios
-    FOR EACH ROW
-    EXECUTE FUNCTION update_updated_at_column();
 
 -- Создание представлений для удобного доступа к данным
 

@@ -86,10 +86,17 @@ export function initializeModals() {
                     <input type="text" id="editRoomNameInput" class="w-full bg-gray-800 border border-gray-700 rounded-lg px-4 py-2 text-white focus:outline-none focus:ring-2 focus:ring-primary">
                 </div>
 
+                <div class="mb-4">
+                    <label class="block text-gray-300 mb-2">Текущие устройства</label>
+                    <div id="currentRoomDevicesList" class="bg-gray-800 rounded-lg p-3 max-h-40 overflow-y-auto mb-4">
+                        <!-- Текущие устройства будут добавлены динамически -->
+                    </div>
+                </div>
+
                 <div class="mb-6">
-                    <label class="block text-gray-300 mb-2">Устройства в комнате</label>
-                    <div id="roomDevicesList" class="bg-gray-800 rounded-lg p-3 max-h-60 overflow-y-auto">
-                        <!-- Устройства будут добавлены динамически -->
+                    <label class="block text-gray-300 mb-2">Добавить устройства</label>
+                    <div id="availableDevicesList" class="bg-gray-800 rounded-lg p-3 max-h-40 overflow-y-auto">
+                        <!-- Доступные устройства будут добавлены динамически -->
                     </div>
                 </div>
 
@@ -201,21 +208,76 @@ function hideModal(modal) {
 
 // Обновить список устройств для выбора
 function updateDeviceSelectionList() {
-    const container = document.querySelector('#addRoomModal .bg-gray-800');
-    container.innerHTML = '';
+    console.log('[Modals] Обновление списка устройств для выбора');
+    console.log('[Modals] Доступные устройства:', state.unassignedDevices);
+    
+    // Обновляем список в модальном окне добавления комнаты
+    const roomContainer = document.querySelector('#addRoomModal #roomDevicesList');
+    if (roomContainer) {
+        console.log('[Modals] Найден контейнер для устройств комнаты');
+        roomContainer.innerHTML = '';
+        state.unassignedDevices.forEach(device => {
+            const deviceElement = document.createElement('div');
+            deviceElement.className = 'flex items-center justify-between py-2 px-3 hover:bg-gray-700 rounded-lg';
+            deviceElement.innerHTML = `
+                <div>
+                    <span class="font-medium">${device.name}</span>
+                    <p class="text-sm text-gray-400">ID: ${device.id}</p>
+                </div>
+                <input type="checkbox" class="rounded text-primary device-select" data-device="${device.id}">
+            `;
+            roomContainer.appendChild(deviceElement);
+        });
+    } else {
+        console.log('[Modals] Контейнер для устройств комнаты не найден');
+    }
+    
+    // Обновляем список в модальном окне добавления сценария
+    const scenarioContainer = document.querySelector('#addScenarioModal #scenarioDevicesList');
+    if (scenarioContainer) {
+        console.log('[Modals] Найден контейнер для устройств сценария');
+        scenarioContainer.innerHTML = '';
+        state.unassignedDevices.forEach(device => {
+            const deviceElement = document.createElement('div');
+            deviceElement.className = 'flex items-center justify-between py-2 px-3 hover:bg-gray-700 rounded-lg';
+            deviceElement.innerHTML = `
+                <div>
+                    <span class="font-medium">${device.name}</span>
+                    <p class="text-sm text-gray-400">ID: ${device.id}</p>
+                </div>
+                <input type="checkbox" class="rounded text-primary device-select" data-device="${device.id}">
+            `;
+            scenarioContainer.appendChild(deviceElement);
+        });
+    } else {
+        console.log('[Modals] Контейнер для устройств сценария не найден');
+    }
+}
 
-    state.unassignedDevices.forEach(device => {
-        const deviceElement = document.createElement('div');
-        deviceElement.className = 'flex items-center justify-between py-2 px-3 hover:bg-gray-700 rounded-lg';
-        deviceElement.innerHTML = `
-            <div>
-                <span class="font-medium">${device.name}</span>
-                <p class="text-sm text-gray-400">ID: ${device.id}</p>
-            </div>
-            <input type="checkbox" class="rounded text-primary device-select" data-device="${device.id}">
-        `;
-        container.appendChild(deviceElement);
-    });
+// Открыть модальное окно добавления комнаты
+export function openAddRoomModal() {
+    const modal = document.getElementById('addRoomModal');
+    const nameInput = document.getElementById('roomNameInput');
+    nameInput.value = '';
+    
+    // Обновляем список доступных устройств
+    updateDeviceSelectionList();
+    
+    showModal(modal);
+}
+
+// Открыть модальное окно добавления сценария
+export function openAddScenarioModal() {
+    const modal = document.getElementById('addScenarioModal');
+    const nameInput = document.getElementById('scenarioNameInput');
+    const descriptionInput = document.getElementById('scenarioDescriptionInput');
+    nameInput.value = '';
+    descriptionInput.value = '';
+    
+    // Обновляем список доступных устройств
+    updateDeviceSelectionList();
+    
+    showModal(modal);
 }
 
 // Открыть настройки комнаты
@@ -227,13 +289,14 @@ export function openRoomSettings(roomName) {
     const modal = document.getElementById('roomSettingsModal');
     const title = modal.querySelector('#roomSettingsTitle');
     const nameInput = modal.querySelector('#editRoomNameInput');
-    const devicesList = modal.querySelector('#roomDevicesList');
+    const currentDevicesList = modal.querySelector('#currentRoomDevicesList');
+    const availableDevicesList = modal.querySelector('#availableDevicesList');
 
     title.textContent = `Настройки: ${room.name}`;
     nameInput.value = room.name;
 
-    // Заполнить список устройств
-    devicesList.innerHTML = '';
+    // Заполнить список текущих устройств
+    currentDevicesList.innerHTML = '';
     room.devices.forEach(device => {
         const deviceElement = document.createElement('div');
         deviceElement.className = 'flex items-center justify-between py-2 px-3 hover:bg-gray-700 rounded-lg mb-2';
@@ -246,11 +309,28 @@ export function openRoomSettings(roomName) {
                 <i class="fas fa-times"></i>
             </button>
         `;
-        devicesList.appendChild(deviceElement);
+        currentDevicesList.appendChild(deviceElement);
+    });
+
+    // Заполнить список доступных устройств
+    availableDevicesList.innerHTML = '';
+    state.unassignedDevices.forEach(device => {
+        const deviceElement = document.createElement('div');
+        deviceElement.className = 'flex items-center justify-between py-2 px-3 hover:bg-gray-700 rounded-lg mb-2';
+        deviceElement.innerHTML = `
+            <div>
+                <span class="font-medium">${device.name}</span>
+                <p class="text-sm text-gray-400">ID: ${device.id}</p>
+            </div>
+            <button class="add-device-btn text-green-500 hover:text-green-400" data-device="${device.id}">
+                <i class="fas fa-plus"></i>
+            </button>
+        `;
+        availableDevicesList.appendChild(deviceElement);
     });
 
     // Добавить обработчики для кнопок удаления устройств
-    devicesList.querySelectorAll('.remove-device-btn').forEach(btn => {
+    currentDevicesList.querySelectorAll('.remove-device-btn').forEach(btn => {
         btn.addEventListener('click', (e) => {
             e.stopPropagation();
             const deviceId = btn.dataset.device;
@@ -258,7 +338,38 @@ export function openRoomSettings(roomName) {
         });
     });
 
+    // Добавить обработчики для кнопок добавления устройств
+    availableDevicesList.querySelectorAll('.add-device-btn').forEach(btn => {
+        btn.addEventListener('click', (e) => {
+            e.stopPropagation();
+            const deviceId = btn.dataset.device;
+            addDeviceToRoom(room, deviceId);
+        });
+    });
+
     showModal(modal);
+}
+
+// Добавить устройство в комнату
+function addDeviceToRoom(room, deviceId) {
+    console.log('[Modals] Добавление устройства в комнату:', { room: room.name, deviceId });
+    
+    // Находим устройство в списке непривязанных
+    const device = state.unassignedDevices.find(d => d.id === deviceId);
+    if (!device) return;
+
+    // Добавляем устройство в комнату
+    room.devices.push(device);
+    
+    // Удаляем устройство из списка непривязанных
+    state.unassignedDevices = state.unassignedDevices.filter(d => d.id !== deviceId);
+    
+    // Обновляем интерфейс
+    renderRooms();
+    renderUnassignedDevices();
+    
+    // Обновляем списки в модальном окне
+    openRoomSettings(room.name);
 }
 
 // Открыть настройки сценария
@@ -347,22 +458,15 @@ async function addRoom() {
     }
 
     // Получить выбранные устройства
-    const selectedDevices = [];
+    const selectedDeviceIds = [];
     const selectedCheckboxes = document.querySelectorAll('#addRoomModal .device-select:checked');
 
     selectedCheckboxes.forEach(checkbox => {
         const deviceId = checkbox.dataset.device;
-        const device = state.unassignedDevices.find(d => d.id === deviceId);
-        if (device) {
-            selectedDevices.push({
-                id: device.id,
-                name: device.name,
-                status: device.status
-            });
-        }
+        selectedDeviceIds.push(deviceId);
     });
 
-    if (selectedDevices.length === 0) {
+    if (selectedDeviceIds.length === 0) {
         alert('Выберите хотя бы одно устройство');
         return;
     }
@@ -375,10 +479,12 @@ async function addRoom() {
         const roomData = {
             name: roomName,
             color: randomColor,
-            devices: selectedDevices
+            deviceIds: selectedDeviceIds
         };
 
-        await createRoom(roomData);
+        console.log('[Modals] Отправка данных для создания комнаты:', roomData);
+        const newRoom = await createRoom(roomData);
+        console.log('[Modals] Получен ответ от сервера:', newRoom);
 
         // Обновляем интерфейс
         renderRooms();
@@ -386,7 +492,7 @@ async function addRoom() {
         hideModal(document.getElementById('addRoomModal'));
         nameInput.value = '';
     } catch (error) {
-        console.error('Ошибка при создании комнаты:', error);
+        console.error('[Modals] Ошибка при создании комнаты:', error);
         alert('Не удалось создать комнату. Пожалуйста, попробуйте снова.');
     }
 }
@@ -448,28 +554,35 @@ async function addScenario() {
 
 // Сохранить настройки комнаты
 async function saveRoomSettings() {
-    if (!state.currentEditedRoom) return;
+    const room = state.currentEditedRoom;
+    if (!room) return;
 
-    const nameInput = document.getElementById('editRoomNameInput');
-    const newName = nameInput.value.trim();
-
+    const newName = document.getElementById('editRoomNameInput').value.trim();
     if (!newName) {
-        alert('Введите название комнаты');
-        return;
-    }
-
-    if (state.rooms.some(room => room.name === newName && room !== state.currentEditedRoom)) {
-        alert('Комната с таким названием уже существует');
+        alert('Пожалуйста, введите название комнаты');
         return;
     }
 
     try {
-        await updateRoom(state.currentEditedRoom.id, { name: newName });
+        // Обновляем название комнаты
+        room.name = newName;
+
+        // Обновляем комнату на сервере
+        await updateRoom(room.id, {
+            name: room.name,
+            color: room.color,
+            deviceIds: room.devices.map(d => d.id) // Отправляем только ID устройств
+        });
+
+        // Обновляем интерфейс
         renderRooms();
+        renderUnassignedDevices();
+
+        // Закрываем модальное окно
         hideModal(document.getElementById('roomSettingsModal'));
     } catch (error) {
-        console.error('Ошибка при обновлении комнаты:', error);
-        alert('Не удалось обновить комнату. Пожалуйста, попробуйте снова.');
+        console.error('Ошибка при сохранении настроек комнаты:', error);
+        alert('Не удалось сохранить настройки комнаты. Пожалуйста, попробуйте снова.');
     }
 }
 
@@ -539,37 +652,24 @@ async function deleteRoomHandler() {
 
 // Удалить устройство из комнаты
 function removeDeviceFromRoom(room, deviceId) {
-    const deviceIndex = room.devices.findIndex(d => d.id === deviceId);
-    if (deviceIndex === -1) return;
+    console.log('[Modals] Удаление устройства из комнаты:', { room: room.name, deviceId });
+    
+    // Находим устройство в комнате
+    const device = room.devices.find(d => d.id === deviceId);
+    if (!device) return;
 
-    const device = room.devices[deviceIndex];
-
-    // Удалить устройство из комнаты
-    room.devices.splice(deviceIndex, 1);
-
-    // Добавить устройство в список непривязанных
-    state.unassignedDevices.push({
-        id: device.id,
-        name: device.name,
-        status: device.status
-    });
-
-    // Обновить интерфейс
+    // Удаляем устройство из комнаты
+    room.devices = room.devices.filter(d => d.id !== deviceId);
+    
+    // Добавляем устройство в список непривязанных
+    state.unassignedDevices.push(device);
+    
+    // Обновляем интерфейс
     renderRooms();
     renderUnassignedDevices();
-
-    // Если комната пустая, удалить ее
-    if (room.devices.length === 0) {
-        const roomIndex = state.rooms.findIndex(r => r.name === room.name);
-        if (roomIndex !== -1) {
-            state.rooms.splice(roomIndex, 1);
-            renderRooms();
-            hideModal(document.getElementById('roomSettingsModal'));
-        }
-    } else {
-        // Обновить список устройств в модальном окне
-        openRoomSettings(room.name);
-    }
+    
+    // Обновляем списки в модальном окне
+    openRoomSettings(room.name);
 }
 
 // Удалить устройство из сценария
