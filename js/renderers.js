@@ -63,21 +63,25 @@ export function renderScenarios() {
     scenariosContainer.innerHTML = '';
 
     state.scenarios.forEach(scenario => {
-        const scenarioHtml = `
-            <div class="scenario-card bg-gradient-to-br from-${scenario.color}-600 to-${scenario.color}-800 rounded-xl p-6 shadow-lg">
-                <div class="flex justify-between items-start mb-4">
-                    <h3 class="text-xl font-bold text-white">${scenario.name}</h3>
-                    <button class="text-white hover:text-gray-300 scenario-settings" data-scenario="${scenario.name}">
-                        <i class="fas fa-ellipsis-v"></i>
-                    </button>
-                </div>
-                <p class="text-gray-300 mb-3">${scenario.description}</p>
-                <div class="flex items-center">
-                    <span class="text-sm text-gray-300">${scenario.devices.length} ${scenario.devices.length === 1 ? 'устройство' : scenario.devices.length < 5 ? 'устройства' : 'устройств'}</span>
-                </div>
-            </div>
-        `;
-
+        const scenarioHtml = renderScenarioCard(scenario);
         scenariosContainer.insertAdjacentHTML('beforeend', scenarioHtml);
     });
+}
+
+function renderScenarioCard(scenario) {
+    return `
+        <div class="scenario-card bg-gradient-to-br from-${scenario.color}-600 to-${scenario.color}-800 rounded-xl p-6 shadow-lg"
+             data-name="${scenario.name}">
+            <div class="flex justify-between items-start mb-4">
+                <h3 class="text-xl font-bold text-white">${scenario.name}</h3>
+                <button class="text-white hover:text-gray-300 scenario-settings p-2 rounded-full hover:bg-white/10" data-scenario="${scenario.name}">
+                    <i class="fas fa-ellipsis-v"></i>
+                </button>
+            </div>
+            <p class="text-gray-300 mb-3">${scenario.description || ''}</p>
+            <div class="flex items-center">
+                <span class="text-sm text-gray-300">${scenario.devices ? scenario.devices.length : 0} ${scenario.devices && scenario.devices.length === 1 ? 'устройство' : scenario.devices && scenario.devices.length < 5 ? 'устройства' : 'устройств'}</span>
+            </div>
+        </div>
+    `;
 } 

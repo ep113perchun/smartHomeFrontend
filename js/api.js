@@ -275,7 +275,16 @@ export async function deleteRoom(roomId) {
  *     "name": "Домашний кинотеатр",
  *     "description": "Включает телевизор, приглушает свет и закрывает шторы",
  *     "color": "purple",
- *     "is_active": true
+ *     "is_active": true,
+ *     "devices": [
+ *       {
+ *         "id": "device1",
+ *         "name": "Устройство 1",
+ *         "status": true,
+ *         "type": "sensor",
+ *         "last_update": "2024-03-20T10:30:00Z"
+ *       }
+ *     ]
  *   }
  * ]
  */
@@ -293,7 +302,16 @@ export async function getScenarios() {
  *   "name": "Домашний кинотеатр",
  *   "description": "Включает телевизор, приглушает свет и закрывает шторы",
  *   "color": "purple",
- *   "is_active": true
+ *   "is_active": true,
+ *   "devices": [
+ *     {
+ *       "id": "device1",
+ *       "name": "Устройство 1",
+ *       "status": true,
+ *       "type": "sensor",
+ *       "last_update": "2024-03-20T10:30:00Z"
+ *     }
+ *   ]
  * }
  */
 export async function getScenarioById(scenarioId) {
@@ -308,7 +326,16 @@ export async function getScenarioById(scenarioId) {
  * {
  *   "name": "Домашний кинотеатр",
  *   "description": "Включает телевизор, приглушает свет и закрывает шторы",
- *   "color": "purple"
+ *   "color": "purple",
+ *   "devices": [
+ *     {
+ *       "id": "device1",
+ *       "name": "Устройство 1",
+ *       "status": true,
+ *       "type": "sensor",
+ *       "last_update": "2024-03-20T10:30:00Z"
+ *     }
+ *   ]
  * }
  * 
  * Ответ:
@@ -317,7 +344,16 @@ export async function getScenarioById(scenarioId) {
  *   "name": "Домашний кинотеатр",
  *   "description": "Включает телевизор, приглушает свет и закрывает шторы",
  *   "color": "purple",
- *   "is_active": true
+ *   "is_active": true,
+ *   "devices": [
+ *     {
+ *       "id": "device1",
+ *       "name": "Устройство 1",
+ *       "status": true,
+ *       "type": "sensor",
+ *       "last_update": "2024-03-20T10:30:00Z"
+ *     }
+ *   ]
  * }
  */
 export async function createScenario(scenarioData) {
@@ -332,7 +368,16 @@ export async function createScenario(scenarioData) {
  * {
  *   "name": "Новый сценарий",
  *   "description": "Новое описание",
- *   "color": "purple"
+ *   "color": "purple",
+ *   "devices": [
+ *     {
+ *       "id": "device1",
+ *       "name": "Устройство 1",
+ *       "status": true,
+ *       "type": "sensor",
+ *       "last_update": "2024-03-20T10:30:00Z"
+ *     }
+ *   ]
  * }
  * 
  * Ответ:
@@ -341,7 +386,16 @@ export async function createScenario(scenarioData) {
  *   "name": "Новый сценарий",
  *   "description": "Новое описание",
  *   "color": "purple",
- *   "is_active": true
+ *   "is_active": true,
+ *   "devices": [
+ *     {
+ *       "id": "device1",
+ *       "name": "Устройство 1",
+ *       "status": true,
+ *       "type": "sensor",
+ *       "last_update": "2024-03-20T10:30:00Z"
+ *     }
+ *   ]
  * }
  */
 export async function updateScenario(scenarioId, scenarioData) {
@@ -359,5 +413,6 @@ export async function updateScenario(scenarioId, scenarioData) {
  * }
  */
 export async function deleteScenario(scenarioId) {
-    return await deleteData(`/scenarios/${scenarioId}`);
+    console.log('[API] Удаление сценария:', scenarioId);
+    return deleteData(`/scenarios/${scenarioId}`);
 } 

@@ -6,6 +6,27 @@ import { roomColors, scenarioColors } from './constants.js';
 export function initializeModals() {
     const modalsContainer = document.getElementById('modalsContainer');
     
+    // Добавляем стили для модальных окон
+    const style = document.createElement('style');
+    style.textContent = `
+        .modal {
+            display: none;
+            opacity: 0;
+            transition: opacity 0.3s ease-in-out;
+        }
+        
+        .modal.show {
+            display: flex;
+            opacity: 1;
+        }
+        
+        .modal.hidden {
+            display: none;
+            opacity: 0;
+        }
+    `;
+    document.head.appendChild(style);
+    
     // Добавить модальные окна в контейнер
     modalsContainer.innerHTML = `
         <!-- Модальное окно добавления комнаты -->
@@ -132,10 +153,17 @@ export function initializeModals() {
                     <textarea id="editScenarioDescriptionInput" class="w-full bg-gray-800 border border-gray-700 rounded-lg px-4 py-2 text-white focus:outline-none focus:ring-2 focus:ring-primary" rows="2"></textarea>
                 </div>
 
+                <div class="mb-4">
+                    <label class="block text-gray-300 mb-2">Текущие устройства</label>
+                    <div id="currentScenarioDevicesList" class="bg-gray-800 rounded-lg p-3 max-h-40 overflow-y-auto mb-4">
+                        <!-- Текущие устройства будут добавлены динамически -->
+                    </div>
+                </div>
+
                 <div class="mb-6">
-                    <label class="block text-gray-300 mb-2">Устройства в сценарии</label>
-                    <div id="scenarioDevicesList" class="bg-gray-800 rounded-lg p-3 max-h-60 overflow-y-auto">
-                        <!-- Устройства будут добавлены динамически -->
+                    <label class="block text-gray-300 mb-2">Добавить устройства</label>
+                    <div id="availableScenarioDevicesList" class="bg-gray-800 rounded-lg p-3 max-h-40 overflow-y-auto">
+                        <!-- Доступные устройства будут добавлены динамически -->
                     </div>
                 </div>
 
@@ -147,6 +175,40 @@ export function initializeModals() {
                         <button class="cancel-modal px-4 py-2 rounded-lg border border-gray-600 text-white hover:bg-gray-700 transition">Отмена</button>
                         <button id="saveScenarioSettingsBtn" class="px-4 py-2 rounded-lg bg-primary text-white hover:bg-blue-700 transition">Сохранить</button>
                     </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Модальное окно создания сценария -->
+        <div id="newScenarioModal" class="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 modal">
+            <div class="bg-darker rounded-xl p-6 w-full max-w-md">
+                <div class="flex justify-between items-center mb-4">
+                    <h3 class="text-xl font-bold text-white">Создание сценария</h3>
+                    <button class="close-modal text-gray-400 hover:text-white">
+                        <i class="fas fa-times"></i>
+                    </button>
+                </div>
+
+                <div class="mb-4">
+                    <label class="block text-gray-300 mb-2">Название сценария</label>
+                    <input type="text" id="newScenarioNameInput" class="w-full bg-gray-800 border border-gray-700 rounded-lg px-4 py-2 text-white focus:outline-none focus:ring-2 focus:ring-primary">
+                </div>
+
+                <div class="mb-4">
+                    <label class="block text-gray-300 mb-2">Описание</label>
+                    <textarea id="newScenarioDescriptionInput" class="w-full bg-gray-800 border border-gray-700 rounded-lg px-4 py-2 text-white focus:outline-none focus:ring-2 focus:ring-primary" rows="2"></textarea>
+                </div>
+
+                <div class="mb-6">
+                    <label class="block text-gray-300 mb-2">Выберите устройства</label>
+                    <div id="newScenarioDevicesList" class="bg-gray-800 rounded-lg p-3 max-h-60 overflow-y-auto">
+                        <!-- Устройства будут добавлены динамически -->
+                    </div>
+                </div>
+
+                <div class="flex justify-end space-x-3">
+                    <button class="cancel-modal px-4 py-2 rounded-lg border border-gray-600 text-white hover:bg-gray-700 transition">Отмена</button>
+                    <button id="createScenarioBtn" class="px-4 py-2 rounded-lg bg-primary text-white hover:bg-blue-700 transition">Создать</button>
                 </div>
             </div>
         </div>
@@ -183,8 +245,69 @@ function setupModalEventListeners() {
     });
 
     document.getElementById('addScenarioBtn').addEventListener('click', () => {
-        const modal = document.getElementById('addScenarioModal');
-        showModal(modal);
+        console.log('[Modals] Нажата кнопка добавления сценария');
+        openNewScenarioModal();
+    });
+
+    // Обработчик для кнопки создания сценария
+    document.getElementById('createScenarioBtn').addEventListener('click', () => {
+        console.log('[Modals] Создание нового сценария');
+        
+        const name = document.getElementById('newScenarioNameInput').value.trim();
+        const description = document.getElementById('newScenarioDescriptionInput').value.trim();
+        
+        if (!name) {
+            alert('Пожалуйста, введите название сценария');
+            return;
+        }
+
+        // Получаем выбранные устройства
+        const selectedDeviceIds = Array.from(document.querySelectorAll('#newScenarioDevicesList input[type="checkbox"]:checked'))
+            .map(checkbox => checkbox.value);
+
+        console.log('[Modals] Выбранные устройства:', selectedDeviceIds);
+
+        // Выбираем случайный цвет для сценария
+        const randomColor = scenarioColors[Math.floor(Math.random() * scenarioColors.length)];
+
+        // Создаем новый сценарий
+        fetch('http://localhost:8085/api/scenarios', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json'
+            },
+            body: JSON.stringify({
+                name,
+                description,
+                color: randomColor,
+                deviceIds: selectedDeviceIds
+            })
+        })
+        .then(response => {
+            if (!response.ok) {
+                throw new Error('Ошибка при создании сценария');
+            }
+            return response.json();
+        })
+        .then(newScenario => {
+            console.log('[Modals] Сценарий успешно создан:', newScenario);
+            // Добавляем сценарий в состояние
+            state.scenarios.push(newScenario);
+            
+            // Закрываем модальное окно
+            hideModal(document.getElementById('newScenarioModal'));
+            
+            // Очищаем поля ввода
+            document.getElementById('newScenarioNameInput').value = '';
+            document.getElementById('newScenarioDescriptionInput').value = '';
+            
+            // Обновляем интерфейс
+            renderScenarios();
+        })
+        .catch(error => {
+            console.error('[Modals] Ошибка при создании сценария:', error);
+            alert('Ошибка при создании сценария');
+        });
     });
 
     // Обработчики для кнопок подтверждения
@@ -193,23 +316,50 @@ function setupModalEventListeners() {
     document.getElementById('saveRoomSettingsBtn').addEventListener('click', saveRoomSettings);
     document.getElementById('saveScenarioSettingsBtn').addEventListener('click', saveScenarioSettings);
     document.getElementById('deleteRoomBtn').addEventListener('click', deleteRoomHandler);
-    document.getElementById('deleteScenarioBtn').addEventListener('click', deleteScenario);
+    document.getElementById('deleteScenarioBtn').addEventListener('click', async () => {
+        const scenario = state.currentScenario;
+        if (!scenario) {
+            console.error('[Modals] Нет выбранного сценария для удаления');
+            return;
+        }
+
+        if (confirm(`Вы уверены, что хотите удалить сценарий "${scenario.name}"?`)) {
+            try {
+                console.log('[Modals] Удаление сценария:', scenario.id);
+                await deleteScenario(scenario.id);
+                hideModal(document.getElementById('scenarioSettingsModal'));
+                renderScenarios();
+            } catch (error) {
+                console.error('[Modals] Ошибка при удалении сценария:', error);
+                alert('Ошибка при удалении сценария: ' + error.message);
+            }
+        }
+    });
 }
 
 // Показать модальное окно
 function showModal(modal) {
+    if (!modal) {
+        console.error('[Modals] Модальное окно не найдено');
+        return;
+    }
+    modal.classList.remove('hidden');
     modal.classList.add('show');
 }
 
 // Скрыть модальное окно
 function hideModal(modal) {
+    if (!modal) {
+        console.error('[Modals] Модальное окно не найдено');
+        return;
+    }
+    modal.classList.add('hidden');
     modal.classList.remove('show');
 }
 
 // Обновить список устройств для выбора
 function updateDeviceSelectionList() {
     console.log('[Modals] Обновление списка устройств для выбора');
-    console.log('[Modals] Доступные устройства:', state.unassignedDevices);
     
     // Обновляем список в модальном окне добавления комнаты
     const roomContainer = document.querySelector('#addRoomModal #roomDevicesList');
@@ -228,8 +378,6 @@ function updateDeviceSelectionList() {
             `;
             roomContainer.appendChild(deviceElement);
         });
-    } else {
-        console.log('[Modals] Контейнер для устройств комнаты не найден');
     }
     
     // Обновляем список в модальном окне добавления сценария
@@ -237,7 +385,16 @@ function updateDeviceSelectionList() {
     if (scenarioContainer) {
         console.log('[Modals] Найден контейнер для устройств сценария');
         scenarioContainer.innerHTML = '';
-        state.unassignedDevices.forEach(device => {
+        
+        // Показываем все устройства (и привязанные, и непривязанные)
+        const allDevices = [...state.unassignedDevices];
+        state.rooms.forEach(room => {
+            room.devices.forEach(device => {
+                allDevices.push(device);
+            });
+        });
+        
+        allDevices.forEach(device => {
             const deviceElement = document.createElement('div');
             deviceElement.className = 'flex items-center justify-between py-2 px-3 hover:bg-gray-700 rounded-lg';
             deviceElement.innerHTML = `
@@ -245,12 +402,10 @@ function updateDeviceSelectionList() {
                     <span class="font-medium">${device.name}</span>
                     <p class="text-sm text-gray-400">ID: ${device.id}</p>
                 </div>
-                <input type="checkbox" class="rounded text-primary device-select" data-device="${device.id}">
+                <input type="checkbox" class="rounded text-primary scenario-device-select" data-device="${device.id}">
             `;
             scenarioContainer.appendChild(deviceElement);
         });
-    } else {
-        console.log('[Modals] Контейнер для устройств сценария не найден');
     }
 }
 
@@ -374,72 +529,178 @@ function addDeviceToRoom(room, deviceId) {
 
 // Открыть настройки сценария
 export function openScenarioSettings(scenarioName) {
+    console.log('[Modals] Открытие настроек сценария:', scenarioName);
     const scenario = state.scenarios.find(s => s.name === scenarioName);
-    if (!scenario) return;
+    if (!scenario) {
+        console.error('[Modals] Сценарий не найден:', scenarioName);
+        return;
+    }
 
-    state.currentEditedScenario = scenario;
-    const modal = document.getElementById('scenarioSettingsModal');
-    const title = modal.querySelector('#scenarioSettingsTitle');
-    const nameInput = modal.querySelector('#editScenarioNameInput');
-    const descriptionInput = modal.querySelector('#editScenarioDescriptionInput');
-    const devicesList = modal.querySelector('#scenarioDevicesList');
-
-    title.textContent = `Настройки: ${scenario.name}`;
-    nameInput.value = scenario.name;
-    descriptionInput.value = scenario.description;
-
-    // Заполнить список устройств
-    devicesList.innerHTML = '';
-    scenario.devices.forEach(deviceId => {
-        // Найти устройство по ID
-        let device = null;
-        let roomName = null;
-
-        // Поиск в комнатах
-        for (const room of state.rooms) {
-            const foundDevice = room.devices.find(d => d.id === deviceId);
-            if (foundDevice) {
-                device = foundDevice;
-                roomName = room.name;
-                break;
-            }
-        }
-
-        // Если не найдено в комнатах, поиск в непривязанных устройствах
-        if (!device) {
-            const foundDevice = state.unassignedDevices.find(d => d.id === deviceId);
-            if (foundDevice) {
-                device = foundDevice;
-                roomName = "Не привязан";
-            }
-        }
-
-        if (device) {
-            const deviceElement = document.createElement('div');
-            deviceElement.className = 'flex items-center justify-between py-2 px-3 hover:bg-gray-700 rounded-lg mb-2';
-            deviceElement.innerHTML = `
-                <div>
-                    <span class="font-medium">${device.name}</span>
-                    <p class="text-sm text-gray-400">${roomName ? `(${roomName})` : ''} ID: ${device.id}</p>
-                </div>
-                <button class="remove-device-btn text-red-500 hover:text-red-400" data-device="${device.id}">
-                    <i class="fas fa-times"></i>
-                </button>
-            `;
-            devicesList.appendChild(deviceElement);
-        }
-    });
-
-    // Добавить обработчики для кнопок удаления устройств
-    devicesList.querySelectorAll('.remove-device-btn').forEach(btn => {
-        btn.addEventListener('click', (e) => {
-            e.stopPropagation();
-            const deviceId = btn.dataset.device;
-            removeDeviceFromScenario(scenario, deviceId);
+    state.currentScenario = scenario;
+    
+    // Заполняем поля модального окна
+    document.getElementById('scenarioSettingsTitle').textContent = `Настройки сценария: ${scenario.name}`;
+    document.getElementById('editScenarioNameInput').value = scenario.name;
+    document.getElementById('editScenarioDescriptionInput').value = scenario.description || '';
+    
+    // Обновляем списки устройств
+    const currentDevicesList = document.getElementById('currentScenarioDevicesList');
+    const availableDevicesList = document.getElementById('availableScenarioDevicesList');
+    
+    // Очищаем списки
+    currentDevicesList.innerHTML = '';
+    availableDevicesList.innerHTML = '';
+    
+    // Получаем все устройства
+    const allDevices = [...state.unassignedDevices];
+    state.rooms.forEach(room => {
+        room.devices.forEach(device => {
+            allDevices.push(device);
         });
     });
-
+    
+    // Разделяем устройства на текущие и доступные
+    const currentDeviceIds = new Set(scenario.devices ? scenario.devices.map(d => d.id) : []);
+    
+    // Сначала отображаем текущие устройства
+    if (scenario.devices && Array.isArray(scenario.devices)) {
+        scenario.devices.forEach(device => {
+            const deviceElement = document.createElement('div');
+            deviceElement.className = 'flex items-center justify-between p-2 bg-gray-700 rounded mb-2';
+            deviceElement.innerHTML = `
+                <div class="flex items-center">
+                    <span class="text-white">${device.name}</span>
+                    <span class="text-gray-400 text-sm ml-2">(${device.id})</span>
+                </div>
+            `;
+            
+            const removeButton = document.createElement('button');
+            removeButton.className = 'ml-2 text-red-500 hover:text-red-400';
+            removeButton.innerHTML = '<i class="fas fa-times"></i>';
+            removeButton.onclick = () => removeDeviceFromScenario(device.id);
+            deviceElement.appendChild(removeButton);
+            
+            currentDevicesList.appendChild(deviceElement);
+        });
+    }
+    
+    // Затем отображаем доступные устройства
+    allDevices.forEach(device => {
+        if (!currentDeviceIds.has(device.id)) {
+            const deviceElement = document.createElement('div');
+            deviceElement.className = 'flex items-center justify-between p-2 bg-gray-700 rounded mb-2';
+            deviceElement.innerHTML = `
+                <div class="flex items-center">
+                    <span class="text-white">${device.name}</span>
+                    <span class="text-gray-400 text-sm ml-2">(${device.id})</span>
+                </div>
+            `;
+            
+            const addButton = document.createElement('button');
+            addButton.className = 'ml-2 text-green-500 hover:text-green-400';
+            addButton.innerHTML = '<i class="fas fa-plus"></i>';
+            addButton.onclick = () => addDeviceToScenario(device.id);
+            deviceElement.appendChild(addButton);
+            
+            availableDevicesList.appendChild(deviceElement);
+        }
+    });
+    
+    // Показываем модальное окно
+    const modal = document.getElementById('scenarioSettingsModal');
     showModal(modal);
+}
+
+function addDeviceToScenario(deviceId) {
+    console.log('[Modals] Добавление устройства в сценарий:', deviceId);
+    const scenario = state.currentScenario;
+    if (!scenario) return;
+
+    // Находим устройство среди всех устройств
+    const device = [...state.unassignedDevices, ...state.rooms.flatMap(room => room.devices)]
+        .find(d => d.id === deviceId);
+    
+    if (!device) {
+        console.error('[Modals] Устройство не найдено:', deviceId);
+        return;
+    }
+
+    // Добавляем устройство в сценарий
+    if (!scenario.devices) {
+        scenario.devices = [];
+    }
+    scenario.devices.push(device);
+    
+    // Обновляем отображение
+    openScenarioSettings(scenario.name);
+}
+
+function removeDeviceFromScenario(deviceId) {
+    console.log('[Modals] Удаление устройства из сценария:', deviceId);
+    const scenario = state.currentScenario;
+    if (!scenario) return;
+
+    // Удаляем устройство из сценария
+    scenario.devices = scenario.devices.filter(d => d.id !== deviceId);
+    
+    // Обновляем отображение
+    openScenarioSettings(scenario.name);
+}
+
+function saveScenarioSettings() {
+    const scenario = state.currentScenario;
+    if (!scenario) return;
+
+    const name = document.getElementById('editScenarioNameInput').value;
+    const description = document.getElementById('editScenarioDescriptionInput').value;
+
+    console.log('[Modals] Сохранение настроек сценария:', {
+        id: scenario.id,
+        name,
+        description,
+        color: scenario.color,
+        deviceIds: scenario.devices ? scenario.devices.map(d => d.id) : []
+    });
+
+    // Отправляем запрос на обновление сценария
+    fetch(`http://localhost:8085/api/scenarios/${scenario.id}`, {
+        method: 'PUT',
+        headers: {
+            'Content-Type': 'application/json'
+        },
+        body: JSON.stringify({
+            name,
+            description,
+            color: scenario.color,
+            deviceIds: scenario.devices ? scenario.devices.map(d => d.id) : []
+        })
+    })
+    .then(response => {
+        if (!response.ok) {
+            return response.text().then(text => {
+                throw new Error(`Ошибка при обновлении сценария: ${text}`);
+            });
+        }
+        return response.json();
+    })
+    .then(updatedScenario => {
+        console.log('[Modals] Сценарий успешно обновлен:', updatedScenario);
+        // Обновляем состояние
+        const index = state.scenarios.findIndex(s => s.id === scenario.id);
+        if (index !== -1) {
+            state.scenarios[index] = updatedScenario;
+        }
+        
+        // Закрываем модальное окно
+        hideModal(document.getElementById('scenarioSettingsModal'));
+        
+        // Обновляем интерфейс
+        renderScenarios();
+    })
+    .catch(error => {
+        console.error('[Modals] Ошибка при обновлении сценария:', error);
+        alert('Ошибка при обновлении сценария: ' + error.message);
+    });
 }
 
 // Добавить новую комнату
@@ -586,37 +847,6 @@ async function saveRoomSettings() {
     }
 }
 
-// Сохранить настройки сценария
-async function saveScenarioSettings() {
-    if (!state.currentEditedScenario) return;
-
-    const nameInput = document.getElementById('editScenarioNameInput');
-    const descriptionInput = document.getElementById('editScenarioDescriptionInput');
-    const newName = nameInput.value.trim();
-
-    if (!newName) {
-        alert('Введите название сценария');
-        return;
-    }
-
-    if (state.scenarios.some(scenario => scenario.name === newName && scenario !== state.currentEditedScenario)) {
-        alert('Сценарий с таким названием уже существует');
-        return;
-    }
-
-    try {
-        await updateScenario(state.currentEditedScenario.id, {
-            name: newName,
-            description: descriptionInput.value.trim()
-        });
-        renderScenarios();
-        hideModal(document.getElementById('scenarioSettingsModal'));
-    } catch (error) {
-        console.error('Ошибка при обновлении сценария:', error);
-        alert('Не удалось обновить сценарий. Пожалуйста, попробуйте снова.');
-    }
-}
-
 // Удалить комнату
 async function deleteRoomHandler() {
     if (!state.currentEditedRoom) return;
@@ -633,22 +863,6 @@ async function deleteRoomHandler() {
         }
     }
 }
-
-// Удалить сценарий
-// async function deleteScenario() {
-//     if (!state.currentEditedScenario) return;
-//
-//     if (confirm(`Вы уверены, что хотите удалить сценарий "${state.currentEditedScenario.name}"?`)) {
-//         try {
-//             await deleteScenario(state.currentEditedScenario.id);
-//             renderScenarios();
-//             hideModal(document.getElementById('scenarioSettingsModal'));
-//         } catch (error) {
-//             console.error('Ошибка при удалении сценария:', error);
-//             alert('Не удалось удалить сценарий. Пожалуйста, попробуйте снова.');
-//         }
-//     }
-// }
 
 // Удалить устройство из комнаты
 function removeDeviceFromRoom(room, deviceId) {
@@ -672,27 +886,45 @@ function removeDeviceFromRoom(room, deviceId) {
     openRoomSettings(room.name);
 }
 
-// Удалить устройство из сценария
-function removeDeviceFromScenario(scenario, deviceId) {
-    const deviceIndex = scenario.devices.findIndex(d => d === deviceId);
-    if (deviceIndex === -1) return;
+function openNewScenarioModal() {
+    console.log('[Modals] Открытие модального окна создания сценария');
+    
+    // Очищаем поля ввода
+    document.getElementById('newScenarioNameInput').value = '';
+    document.getElementById('newScenarioDescriptionInput').value = '';
+    
+    // Обновляем список устройств
+    updateNewScenarioDeviceList();
+    
+    // Показываем модальное окно
+    const modal = document.getElementById('newScenarioModal');
+    showModal(modal);
+}
 
-    // Удалить устройство из сценария
-    scenario.devices.splice(deviceIndex, 1);
-
-    // Обновить интерфейс
-    renderScenarios();
-
-    // Если сценарий пустой, удалить его
-    if (scenario.devices.length === 0) {
-        const scenarioIndex = state.scenarios.findIndex(s => s.name === scenario.name);
-        if (scenarioIndex !== -1) {
-            state.scenarios.splice(scenarioIndex, 1);
-            renderScenarios();
-            hideModal(document.getElementById('scenarioSettingsModal'));
-        }
-    } else {
-        // Обновить список устройств в модальном окне
-        openScenarioSettings(scenario.name);
+function updateNewScenarioDeviceList() {
+    console.log('[Modals] Обновление списка устройств для нового сценария');
+    console.log('[Modals] Текущие устройства в state:', state.devices);
+    
+    const deviceList = document.getElementById('newScenarioDevicesList');
+    if (!deviceList) {
+        console.error('[Modals] Не найден элемент #newScenarioDevicesList');
+        return;
     }
+    
+    deviceList.innerHTML = '';
+    
+    // Показываем все устройства
+    state.devices.forEach(device => {
+        console.log('[Modals] Добавление устройства в список:', device);
+        const div = document.createElement('div');
+        div.className = 'flex items-center p-2 bg-gray-700 rounded mb-2';
+        div.innerHTML = `
+            <input type="checkbox" value="${device.id}" class="mr-2">
+            <div>
+                <span class="text-white">${device.name}</span>
+                <span class="text-gray-400 text-sm ml-2">(${device.id})</span>
+            </div>
+        `;
+        deviceList.appendChild(div);
+    });
 } 

@@ -4,6 +4,7 @@ import * as api from './api.js';
 export const state = {
     rooms: [],
     unassignedDevices: [],
+    devices: [], // Общий список всех устройств
     scenarios: [],
     currentEditedRoom: null,
     currentEditedScenario: null
@@ -29,11 +30,13 @@ export async function initializeState() {
 
         // Обновляем состояние
         state.rooms = rooms;
+        state.devices = devices; // Сохраняем все устройства
         state.unassignedDevices = devices.filter(device => !device.room_id);
         state.scenarios = scenarios;
         
         console.log('[State] Состояние обновлено:', {
             rooms: state.rooms.length,
+            devices: state.devices.length,
             unassignedDevices: state.unassignedDevices.length,
             scenarios: state.scenarios.length
         });
