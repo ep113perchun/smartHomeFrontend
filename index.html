@@ -10,15 +10,26 @@
     <script src="config/tailwind.config.js"></script>
 </head>
 <body class="bg-dark text-gray-200 min-h-screen">
+    <!-- Проверка авторизации -->
+    <script type="module">
+        import { isAuthenticated } from './js/api.js';
+        console.log('[Auth] isAuthenticated:', isAuthenticated());
+
+        if (!isAuthenticated()) {
+            console.log('[Auth] Перенаправление на auth.html');
+            window.location.href = 'auth.html';
+        }
+    </script>
+
     <div class="container mx-auto px-4 py-8">
         <!-- Шапка -->
         <header class="flex justify-between items-center mb-8">
             <h1 class="text-3xl font-bold text-white">Умный дом</h1>
             <div class="flex items-center space-x-4">
-                <span class="text-secondary font-medium">Администратор</span>
-                <div class="w-10 h-10 rounded-full bg-primary flex items-center justify-center">
-                    <i class="fas fa-user text-white"></i>
-                </div>
+                <span id="userName" class="text-secondary font-medium"></span>
+                <button id="logoutBtn" class="text-gray-300 hover:text-white">
+                    <i class="fas fa-sign-out-alt"></i> Выход
+                </button>
             </div>
         </header>
 
@@ -71,6 +82,20 @@
     </div>
 
     <!-- Скрипты -->
+    <script type="module">
+        import { getCurrentUser, logout } from './js/api.js';
+
+        // Отображаем имя пользователя
+        const user = getCurrentUser();
+        if (user) {
+            document.getElementById('userName').textContent = user.name;
+        }
+
+        // Обработчик выхода
+        document.getElementById('logoutBtn').addEventListener('click', () => {
+            logout();
+        });
+    </script>
     <script type="module" src="js/app.js"></script>
 </body>
 </html> 

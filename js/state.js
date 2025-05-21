@@ -42,6 +42,9 @@ export async function initializeState() {
         });
     } catch (error) {
         console.error('[State] Ошибка при инициализации состояния:', error);
+        if (error.message === 'Требуется авторизация' || error.status === 401) {
+            throw new Error('Требуется авторизация');
+        }
         throw error;
     }
 }

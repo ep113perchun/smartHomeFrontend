@@ -1,97 +1,144 @@
 /**
  * API для работы с бэкендом умного дома
  * 
- * Базовый URL: http://localhost:3000/api
+ * Базовый URL: http://localhost:8085
  * 
  * Все запросы должны включать заголовок:
  * {
- *   'Content-Type': 'application/json'
+ *   'Content-Type': 'application/json',
+ *   'Authorization': 'Bearer <accessToken>'
  * }
  */
 
-const API_BASE_URL = 'http://localhost:8085/api';
+const API_URL = 'http://localhost:8085/api';
+
+// Получение заголовков с токеном
+function getHeaders() {
+    const accessToken = localStorage.getItem('accessToken');
+    console.log('[API] Текущий accessToken:', accessToken);
+    
+    const headers = {
+        'Content-Type': 'application/json'
+    };
+    
+    if (accessToken) {
+        headers['Authorization'] = `Bearer ${accessToken}`;
+    }
+    
+    console.log('[API] Отправляемые заголовки:', headers);
+    return headers;
+}
+
+// Проверка авторизации
+export function isAuthenticated() {
+    return !!localStorage.getItem('accessToken');
+}
+
+// Получение текущего пользователя
+export function getCurrentUser() {
+    const accessToken = localStorage.getItem('accessToken');
+    if (!accessToken) return null;
+    
+    try {
+        const payload = JSON.parse(atob(accessToken.split('.')[1]));
+        return {
+            username: payload.sub,
+            roles: payload.roles
+        };
+    } catch (e) {
+        console.error('Ошибка при разборе токена:', e);
+        return null;
+    }
+}
+
+// Выход из системы
+export function logout() {
+    localStorage.removeItem('accessToken');
+    localStorage.removeItem('refreshToken');
+    window.location.href = 'auth.html';
+    console.log('[API] Выполнен выход из системы');
+}
 
 // Вспомогательные функции для работы с API
-async function fetchData(endpoint) {
-    console.log(`[API] Выполнение GET запроса к ${API_BASE_URL}${endpoint}`);
-    try {
-        const response = await fetch(`${API_BASE_URL}${endpoint}`);
-        console.log(`[API] Получен ответ: ${response.status} ${response.statusText}`);
-        if (!response.ok) {
-            throw new Error(`HTTP error! status: ${response.status}`);
+async function getData(endpoint) {
+    console.log(`[API] GET запрос к ${endpoint}`);
+    const response = await fetch(`${API_URL}${endpoint}`, {
+        headers: getHeaders()
+    });
+    
+    console.log(`[API] Ответ от ${endpoint}:`, {
+        status: response.status,
+        statusText: response.statusText,
+        headers: Object.fromEntries(response.headers.entries())
+    });
+    
+    if (!response.ok) {
+        if (response.status === 401) {
+            console.log('[API] Получен 401 статус');
+            // logout();
+            throw new Error('Требуется авторизация');
         }
-        const data = await response.json();
-        console.log(`[API] Получены данные:`, data);
-        return data;
-    } catch (error) {
-        console.error('[API] Ошибка при выполнении запроса:', error);
-        throw error;
+        const error = await response.text();
+        throw new Error(error);
     }
+    
+    return response.json();
 }
 
 async function postData(endpoint, data) {
-    console.log(`[API] Выполнение POST запроса к ${API_BASE_URL}${endpoint}`, data);
-    try {
-        const response = await fetch(`${API_BASE_URL}${endpoint}`, {
-            method: 'POST',
-            headers: {
-                'Content-Type': 'application/json',
-            },
-            body: JSON.stringify(data)
-        });
-        console.log(`[API] Получен ответ: ${response.status} ${response.statusText}`);
-        if (!response.ok) {
-            throw new Error(`HTTP error! status: ${response.status}`);
+    const response = await fetch(`${API_URL}${endpoint}`, {
+        method: 'POST',
+        headers: getHeaders(),
+        body: JSON.stringify(data)
+    });
+    
+    if (!response.ok) {
+        if (response.status === 401) {
+            logout();
+            throw new Error('Требуется авторизация');
         }
-        const responseData = await response.json();
-        console.log(`[API] Получены данные:`, responseData);
-        return responseData;
-    } catch (error) {
-        console.error('[API] Ошибка при выполнении запроса:', error);
-        throw error;
+        const error = await response.text();
+        throw new Error(error);
     }
+    
+    return response.json();
 }
 
 async function putData(endpoint, data) {
-    console.log(`[API] Выполнение PUT запроса к ${API_BASE_URL}${endpoint}`, data);
-    try {
-        const response = await fetch(`${API_BASE_URL}${endpoint}`, {
-            method: 'PUT',
-            headers: {
-                'Content-Type': 'application/json',
-            },
-            body: JSON.stringify(data)
-        });
-        console.log(`[API] Получен ответ: ${response.status} ${response.statusText}`);
-        if (!response.ok) {
-            throw new Error(`HTTP error! status: ${response.status}`);
+    const response = await fetch(`${API_URL}${endpoint}`, {
+        method: 'PUT',
+        headers: getHeaders(),
+        body: JSON.stringify(data)
+    });
+    
+    if (!response.ok) {
+        if (response.status === 401) {
+            logout();
+            throw new Error('Требуется авторизация');
         }
-        const responseData = await response.json();
-        console.log(`[API] Получены данные:`, responseData);
-        return responseData;
-    } catch (error) {
-        console.error('[API] Ошибка при выполнении запроса:', error);
-        throw error;
+        const error = await response.text();
+        throw new Error(error);
     }
+    
+    return response.json();
 }
 
 async function deleteData(endpoint) {
-    console.log(`[API] Выполнение DELETE запроса к ${API_BASE_URL}${endpoint}`);
-    try {
-        const response = await fetch(`${API_BASE_URL}${endpoint}`, {
-            method: 'DELETE'
-        });
-        console.log(`[API] Получен ответ: ${response.status} ${response.statusText}`);
-        if (!response.ok) {
-            throw new Error(`HTTP error! status: ${response.status}`);
+    const response = await fetch(`${API_URL}${endpoint}`, {
+        method: 'DELETE',
+        headers: getHeaders()
+    });
+    
+    if (!response.ok) {
+        if (response.status === 401) {
+            logout();
+            throw new Error('Требуется авторизация');
         }
-        const responseData = await response.json();
-        console.log(`[API] Получены данные:`, responseData);
-        return responseData;
-    } catch (error) {
-        console.error('[API] Ошибка при выполнении запроса:', error);
-        throw error;
+        const error = await response.text();
+        throw new Error(error);
     }
+    
+    return response.json();
 }
 
 /**
@@ -114,7 +161,7 @@ async function deleteData(endpoint) {
  * ]
  */
 export async function getDevices() {
-    return await fetchData('/devices');
+    return await getData('/devices');
 }
 
 /**
@@ -132,7 +179,7 @@ export async function getDevices() {
  * }
  */
 export async function getDeviceById(deviceId) {
-    return await fetchData(`/devices/${deviceId}`);
+    return await getData(`/devices/${deviceId}`);
 }
 
 /**
@@ -173,7 +220,7 @@ export async function updateDeviceStatus(deviceId, status) {
  * ]
  */
 export async function getRooms() {
-    return await fetchData('/rooms');
+    return await getData('/rooms');
 }
 
 /**
@@ -188,7 +235,7 @@ export async function getRooms() {
  * }
  */
 export async function getRoomById(roomId) {
-    return await fetchData(`/rooms/${roomId}`);
+    return await getData(`/rooms/${roomId}`);
 }
 
 /**
@@ -289,7 +336,7 @@ export async function deleteRoom(roomId) {
  * ]
  */
 export async function getScenarios() {
-    return await fetchData('/scenarios');
+    return await getData('/scenarios');
 }
 
 /**
@@ -315,7 +362,7 @@ export async function getScenarios() {
  * }
  */
 export async function getScenarioById(scenarioId) {
-    return await fetchData(`/scenarios/${scenarioId}`);
+    return await getData(`/scenarios/${scenarioId}`);
 }
 
 /**

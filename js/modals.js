@@ -1,6 +1,7 @@
 import { state, createRoom, updateRoom, deleteRoom, createScenario, updateScenario, deleteScenario } from './state.js';
 import { renderRooms, renderUnassignedDevices, renderScenarios } from './renderers.js';
 import { roomColors, scenarioColors } from './constants.js';
+import { createScenario as apiCreateScenario, updateScenario as apiUpdateScenario } from './api.js';
 
 // Инициализация модальных окон
 export function initializeModals() {
@@ -271,23 +272,11 @@ function setupModalEventListeners() {
         const randomColor = scenarioColors[Math.floor(Math.random() * scenarioColors.length)];
 
         // Создаем новый сценарий
-        fetch('http://localhost:8085/api/scenarios', {
-            method: 'POST',
-            headers: {
-                'Content-Type': 'application/json'
-            },
-            body: JSON.stringify({
-                name,
-                description,
-                color: randomColor,
-                deviceIds: selectedDeviceIds
-            })
-        })
-        .then(response => {
-            if (!response.ok) {
-                throw new Error('Ошибка при создании сценария');
-            }
-            return response.json();
+        apiCreateScenario({
+            name,
+            description,
+            color: randomColor,
+            deviceIds: selectedDeviceIds
         })
         .then(newScenario => {
             console.log('[Modals] Сценарий успешно создан:', newScenario);
@@ -663,25 +652,11 @@ function saveScenarioSettings() {
     });
 
     // Отправляем запрос на обновление сценария
-    fetch(`http://localhost:8085/api/scenarios/${scenario.id}`, {
-        method: 'PUT',
-        headers: {
-            'Content-Type': 'application/json'
-        },
-        body: JSON.stringify({
-            name,
-            description,
-            color: scenario.color,
-            deviceIds: scenario.devices ? scenario.devices.map(d => d.id) : []
-        })
-    })
-    .then(response => {
-        if (!response.ok) {
-            return response.text().then(text => {
-                throw new Error(`Ошибка при обновлении сценария: ${text}`);
-            });
-        }
-        return response.json();
+    apiUpdateScenario(scenario.id, {
+        name,
+        description,
+        color: scenario.color,
+        deviceIds: scenario.devices ? scenario.devices.map(d => d.id) : []
     })
     .then(updatedScenario => {
         console.log('[Modals] Сценарий успешно обновлен:', updatedScenario);
@@ -800,7 +775,7 @@ async function addScenario() {
             devices: selectedDevices
         };
 
-        await createScenario(scenarioData);
+        await apiCreateScenario(scenarioData);
 
         // Обновляем интерфейс
         renderScenarios();
