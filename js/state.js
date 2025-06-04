@@ -7,7 +7,8 @@ export const state = {
     devices: [], // Общий список всех устройств
     scenarios: [],
     currentEditedRoom: null,
-    currentEditedScenario: null
+    currentEditedScenario: null,
+    currentColorIndex: 0 // Добавляем счетчик для цветов
 };
 
 // Инициализация состояния

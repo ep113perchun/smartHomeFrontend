@@ -1,14 +1,14 @@
 import { state, initializeState } from './state.js';
 import { renderRooms, renderUnassignedDevices, renderScenarios } from './renderers.js';
 import { setupEventListeners } from './events.js';
-import { initializeModals } from './modals.js';
+import { initializeModals, showModal } from './modals.js';
 import { isAuthenticated, getCurrentUser } from './api.js';
 
-// Временно комментируем проверку авторизации
-// if (!isAuthenticated()) {
-//     window.location.href = 'auth.html';
-//     throw new Error('Требуется авторизация');
-// }
+
+if (!isAuthenticated()) {
+    // window.location.href = 'auth.html';
+    throw new Error('Требуется авторизация');
+}
 
 // Инициализация при загрузке страницы
 document.addEventListener('DOMContentLoaded', async () => {
@@ -38,6 +38,11 @@ document.addEventListener('DOMContentLoaded', async () => {
         setupEventListeners();
         initializeModals();
         
+        // Добавляем кнопку настроек для админа
+        if (currentUser && currentUser.username === 'admin') {
+            addSettingsButton();
+        }
+        
         console.log('[App] Инициализация завершена успешно');
     } catch (error) {
         console.error('[App] Ошибка при инициализации приложения:', error);
@@ -47,4 +52,25 @@ document.addEventListener('DOMContentLoaded', async () => {
             alert('Произошла ошибка при загрузке данных. Пожалуйста, обновите страницу.');
         }
     }
-}); 
+});
+
+// Добавление кнопки настроек
+function addSettingsButton() {
+    console.log('[App] Добавление кнопки настроек');
+    const header = document.querySelector('header');
+    const settingsButton = document.createElement('button');
+    settingsButton.className = 'px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition';
+    settingsButton.innerHTML = '<i class="fas fa-cog mr-2"></i>Настройки';
+    
+    settingsButton.addEventListener('click', () => {
+        console.log('[App] Нажата кнопка настроек');
+        const adminModal = document.getElementById('adminModal');
+        if (adminModal) {
+            showModal(adminModal);
+        } else {
+            console.error('[App] Модальное окно настроек не найдено');
+        }
+    });
+    
+    header.appendChild(settingsButton);
+} 

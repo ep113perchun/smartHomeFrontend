@@ -1,8 +1,8 @@
 /**
  * API для работы с бэкендом умного дома
- * 
+ *
  * Базовый URL: http://localhost:8085
- * 
+ *
  * Все запросы должны включать заголовок:
  * {
  *   'Content-Type': 'application/json',
@@ -16,15 +16,15 @@ const API_URL = 'http://localhost:8085/api';
 function getHeaders() {
     const accessToken = localStorage.getItem('accessToken');
     console.log('[API] Текущий accessToken:', accessToken);
-    
+
     const headers = {
         'Content-Type': 'application/json'
     };
-    
+
     if (accessToken) {
         headers['Authorization'] = `Bearer ${accessToken}`;
     }
-    
+
     console.log('[API] Отправляемые заголовки:', headers);
     return headers;
 }
@@ -38,7 +38,7 @@ export function isAuthenticated() {
 export function getCurrentUser() {
     const accessToken = localStorage.getItem('accessToken');
     if (!accessToken) return null;
-    
+
     try {
         const payload = JSON.parse(atob(accessToken.split('.')[1]));
         return {
@@ -65,23 +65,23 @@ async function getData(endpoint) {
     const response = await fetch(`${API_URL}${endpoint}`, {
         headers: getHeaders()
     });
-    
+
     console.log(`[API] Ответ от ${endpoint}:`, {
         status: response.status,
         statusText: response.statusText,
         headers: Object.fromEntries(response.headers.entries())
     });
-    
+
     if (!response.ok) {
         if (response.status === 401) {
             console.log('[API] Получен 401 статус');
-            // logout();
+            logout();
             throw new Error('Требуется авторизация');
         }
         const error = await response.text();
         throw new Error(error);
     }
-    
+
     return response.json();
 }
 
@@ -91,7 +91,7 @@ async function postData(endpoint, data) {
         headers: getHeaders(),
         body: JSON.stringify(data)
     });
-    
+
     if (!response.ok) {
         if (response.status === 401) {
             logout();
@@ -100,7 +100,7 @@ async function postData(endpoint, data) {
         const error = await response.text();
         throw new Error(error);
     }
-    
+
     return response.json();
 }
 
@@ -110,7 +110,7 @@ async function putData(endpoint, data) {
         headers: getHeaders(),
         body: JSON.stringify(data)
     });
-    
+
     if (!response.ok) {
         if (response.status === 401) {
             logout();
@@ -119,7 +119,7 @@ async function putData(endpoint, data) {
         const error = await response.text();
         throw new Error(error);
     }
-    
+
     return response.json();
 }
 
@@ -128,7 +128,7 @@ async function deleteData(endpoint) {
         method: 'DELETE',
         headers: getHeaders()
     });
-    
+
     if (!response.ok) {
         if (response.status === 401) {
             logout();
@@ -137,7 +137,7 @@ async function deleteData(endpoint) {
         const error = await response.text();
         throw new Error(error);
     }
-    
+
     return response.json();
 }
 
@@ -148,7 +148,7 @@ async function deleteData(endpoint) {
 /**
  * Получить список всех устройств
  * GET /devices
- * 
+ *
  * Ответ:
  * [
  *   {
@@ -167,7 +167,7 @@ export async function getDevices() {
 /**
  * Получить информацию об устройстве по ID
  * GET /devices/:deviceId
- * 
+ *
  * Ответ:
  * {
  *   "id": "temp-sensor-1",
@@ -185,12 +185,12 @@ export async function getDeviceById(deviceId) {
 /**
  * Обновить статус устройства
  * PUT /devices/:deviceId/status
- * 
+ *
  * Запрос:
  * {
  *   "status": true
  * }
- * 
+ *
  * Ответ:
  * {
  *   "id": "temp-sensor-1",
@@ -209,7 +209,7 @@ export async function updateDeviceStatus(deviceId, status) {
 /**
  * Получить список всех комнат
  * GET /rooms
- * 
+ *
  * Ответ:
  * [
  *   {
@@ -226,7 +226,7 @@ export async function getRooms() {
 /**
  * Получить информацию о комнате по ID
  * GET /rooms/:roomId
- * 
+ *
  * Ответ:
  * {
  *   "id": "room-1",
@@ -241,14 +241,14 @@ export async function getRoomById(roomId) {
 /**
  * Создать новую комнату
  * POST /rooms
- * 
+ *
  * Запрос:
  * {
  *   "name": "Гостиная",
  *   "color": "room1",
  *   "deviceIds": ["device1", "device2"]
  * }
- * 
+ *
  * Ответ:
  * {
  *   "id": "room-1",
@@ -275,13 +275,13 @@ export async function createRoom(roomData) {
 /**
  * Обновить комнату
  * PUT /rooms/:roomId
- * 
+ *
  * Запрос:
  * {
  *   "name": "Новая гостиная",
  *   "color": "room2"
  * }
- * 
+ *
  * Ответ:
  * {
  *   "id": "room-1",
@@ -296,7 +296,7 @@ export async function updateRoom(roomId, roomData) {
 /**
  * Удалить комнату
  * DELETE /rooms/:roomId
- * 
+ *
  * Ответ:
  * {
  *   "success": true,
@@ -314,7 +314,7 @@ export async function deleteRoom(roomId) {
 /**
  * Получить список всех сценариев
  * GET /scenarios
- * 
+ *
  * Ответ:
  * [
  *   {
@@ -342,7 +342,7 @@ export async function getScenarios() {
 /**
  * Получить информацию о сценарии по ID
  * GET /scenarios/:scenarioId
- * 
+ *
  * Ответ:
  * {
  *   "id": "scenario-1",
@@ -368,7 +368,7 @@ export async function getScenarioById(scenarioId) {
 /**
  * Создать новый сценарий
  * POST /scenarios
- * 
+ *
  * Запрос:
  * {
  *   "name": "Домашний кинотеатр",
@@ -384,7 +384,7 @@ export async function getScenarioById(scenarioId) {
  *     }
  *   ]
  * }
- * 
+ *
  * Ответ:
  * {
  *   "id": "scenario-1",
@@ -410,7 +410,7 @@ export async function createScenario(scenarioData) {
 /**
  * Обновить сценарий
  * PUT /scenarios/:scenarioId
- * 
+ *
  * Запрос:
  * {
  *   "name": "Новый сценарий",
@@ -426,7 +426,7 @@ export async function createScenario(scenarioData) {
  *     }
  *   ]
  * }
- * 
+ *
  * Ответ:
  * {
  *   "id": "scenario-1",
@@ -452,7 +452,7 @@ export async function updateScenario(scenarioId, scenarioData) {
 /**
  * Удалить сценарий
  * DELETE /scenarios/:scenarioId
- * 
+ *
  * Ответ:
  * {
  *   "success": true,
@@ -462,4 +462,104 @@ export async function updateScenario(scenarioId, scenarioData) {
 export async function deleteScenario(scenarioId) {
     console.log('[API] Удаление сценария:', scenarioId);
     return deleteData(`/scenarios/${scenarioId}`);
+}
+
+// Добавить новое устройство
+export async function addDevice(deviceData) {
+    try {
+        const response = await fetch(`${API_URL}/admin/devices`, {
+            method: 'POST',
+            headers: getHeaders(),
+            body: JSON.stringify(deviceData)
+        });
+
+        if (!response.ok) {
+            throw new Error('Ошибка при добавлении устройства');
+        }
+
+        return await response.json();
+    } catch (error) {
+        console.error('[API] Ошибка при добавлении устройства:', error);
+        throw error;
+    }
+}
+
+// Удалить устройство
+export async function deleteDevice(deviceId) {
+    try {
+        const response = await fetch(`${API_URL}/admin/devices/${deviceId}`, {
+            method: 'DELETE',
+            headers: getHeaders()
+        });
+
+        if (!response.ok) {
+            throw new Error('Ошибка при удалении устройства');
+        }
+
+        return await response.json();
+    } catch (error) {
+        console.error('[API] Ошибка при удалении устройства:', error);
+        throw error;
+    }
+}
+
+// Получить список пользователей
+export async function getUsers() {
+    try {
+        const response = await fetch(`${API_URL}/admin/users`, {
+            method: 'GET',
+            headers: getHeaders()
+        });
+
+        if (!response.ok) {
+            throw new Error('Ошибка при получении списка пользователей');
+        }
+
+        return await response.json();
+    } catch (error) {
+        console.error('[API] Ошибка при получении списка пользователей:', error);
+        throw error;
+    }
+}
+
+// Получить права доступа к устройствам
+export async function getDeviceAccess() {
+    try {
+        const response = await fetch(`${API_URL}/admin/devices/access`, {
+            method: 'GET',
+            headers: getHeaders()
+        });
+
+        if (!response.ok) {
+            throw new Error('Ошибка при получении прав доступа');
+        }
+
+        return await response.json();
+    } catch (error) {
+        console.error('[API] Ошибка при получении прав доступа:', error);
+        throw error;
+    }
+}
+
+// Установить права доступа к устройству
+export async function setDeviceAccess(deviceId, usernames) {
+    try {
+        const response = await fetch(`${API_URL}/admin/devices/access`, {
+            method: 'POST',
+            headers: getHeaders(),
+            body: JSON.stringify({
+                deviceId,
+                usernames
+            })
+        });
+
+        if (!response.ok) {
+            throw new Error('Ошибка при установке прав доступа');
+        }
+
+        return await response.json();
+    } catch (error) {
+        console.error('[API] Ошибка при установке прав доступа:', error);
+        throw error;
+    }
 } 
